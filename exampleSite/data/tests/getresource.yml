@@ -1,14 +1,6 @@
-# GetResource: a url that starts with "http" (any case) is first fetched with resources.GetRemote.
-# A url that opens with the scheme "http://" or "https://" (any case) is never matched against the
-# site assets, so an unfetchable one returns nil. Any other url that is not found falls back to the
-# site assets: an asset name that starts with "http", such as "http-logo.jpg"; a protocol-relative
-# url, which has no scheme; a glob pattern that contains a url after its first character; and a url
-# with one slash after "http:".
-#
-# The remote cases use port 1 on the loopback address: Hugo's default security.http.urls policy
-# denies an IP address, and a policy that allows it gets a refused connection, so no case touches
-# the network. The "[" in a url is an invalid pattern for resources.GetMatch, so a case whose url
-# reaches it records "error".
+# GetResource checks bundle resources before global resources for local references.
+# The port 1 HTTP(S) cases are offline controls. Unsupported forms include an
+# invalid glob character so these fixtures detect an accidental asset lookup.
 cases:
   - name: page-resource
     api: getresource
@@ -37,7 +29,7 @@ cases:
   - name: local-asset-url-in-glob
     api: getresource
     url: "{img/orientation/orientation-1.jpg,https://127.0.0.1:1/x.jpg}"
-  - name: invalid-pattern-one-slash
+  - name: unsupported-http-one-slash
     api: getresource
     url: http:/127.0.0.1:1/img/[x.png
   - name: remote-unreachable
@@ -49,3 +41,39 @@ cases:
   - name: remote-unreachable-uppercase
     api: getresource
     url: HTTPS://127.0.0.1:1/img/[x.png
+  - name: page-resource-http-prefix
+    api: getresource
+    url: http-page.txt
+  - name: page-resource-http-prefix-uppercase
+    api: getresource
+    url: HTTP-page.txt
+  - name: page-resource-colon-alias
+    api: getresource
+    url: './report:notes.txt'
+  - name: unsupported-colon-alias
+    api: getresource
+    url: 'report:notes.txt'
+  - name: unsupported-ftp
+    api: getresource
+    url: 'FTP://example.invalid/[missing'
+  - name: unsupported-file
+    api: getresource
+    url: 'file:///fixture/[missing'
+  - name: unsupported-data
+    api: getresource
+    url: 'data:text/plain,[missing'
+  - name: unsupported-http-backslash
+    api: getresource
+    url: 'https:\\example.invalid\[missing'
+  - name: unsupported-drive-path
+    api: getresource
+    url: 'C:\fixture\[missing'
+  - name: unsupported-windows-root
+    api: getresource
+    url: '\fixture\[missing'
+  - name: unsupported-unc
+    api: getresource
+    url: '\\example.invalid\share\[missing'
+  - name: unsupported-empty-http-host
+    api: getresource
+    url: 'http://:80/fixture/[missing'
