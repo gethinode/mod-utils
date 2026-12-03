@@ -1,8 +1,7 @@
 <!-- 
-    Retrieve a local or remote resource. If the url starts with 'http' (in any letter case), the resource is retrieved
-    from an external location. Else, the url is matched with a page resource. If no resource is found, the url is then
-    matched with a site asset, unless it starts with the scheme 'http://' or 'https://' (in any letter case). So an asset
-    name such as "http-logo.jpg" is matched with a site asset, while a remote url that cannot be retrieved returns nil.
+    Fetch absolute HTTP(S) URLs with a host. Resolve local references against page resources first, then site assets.
+    Use an explicit "./" reference for a local name containing a colon. Unsupported schemes and backslash-rooted
+    paths return nil. The double-slash asset spelling is a local reference.
     
     This partial supports both relative and absolute paths. Hugo has different methods to retrieve page bundle assets
     and site assets. Absolute paths are converted to a relative path to make them compatible with Hugo's methods. The
@@ -16,9 +15,8 @@
 
 {{ $url := .url -}}
 {{ $page := .page -}}
-{{ $res := "" }}
-{{ $remote := hasPrefix (lower $url) "http" }}
-{{ $scheme := gt (len (findRE `(?i)^https?://` $url 1)) 0 }}
+{{ $res := index (dict) "resource" }}
+{{ $remote := partial "utilities/ParseRemoteResourceURL.html" $url }}
 
 {{ define "_partials/inline/GetResourceBypassCache.html" }}
     {{ $url := .url -}}
@@ -45,26 +43,28 @@
     {{ else }}
         {{ $res = partial "inline/GetResourceBypassCache.html" (dict "url" $url) }}
     {{ end }}
-{{ else if $page }}
-    {{ $pageContext := "" }}
-    {{ if and (hasPrefix $url "/") $page.File }}
-        {{ $pageContext = (path.Join "/content" $page.File.Dir) -}}
+{{ else if not (or (hasPrefix $url "\\") (findRE `(?i)^[a-z][a-z0-9+.-]*:` $url 1)) }}
+    {{ if $page }}
+        {{ $pageContext := "" }}
+        {{ if and (hasPrefix $url "/") $page.File }}
+            {{ $pageContext = (path.Join "/content" $page.File.Dir) -}}
+        {{ end }}
+
+        {{ if and $pageContext (hasPrefix $url $pageContext) }}
+            {{ $url = strings.TrimPrefix $pageContext $url -}}
+            {{ $url = strings.TrimPrefix "/" $url -}}
+            {{ $res = $page.Resources.Get $url -}}
+        {{ else if ne (substr $url 0 1) "/" }}
+            {{ $res = $page.Resources.Get $url -}}
+        {{ end }}
     {{ end }}
 
-    {{ if and $pageContext (hasPrefix $url $pageContext) }}
-        {{ $url = strings.TrimPrefix $pageContext $url -}}
-        {{ $url = strings.TrimPrefix "/" $url -}}
-        {{ $res = $page.Resources.Get $url -}}
-    {{ else if ne (substr $url 0 1) "/" }}
-        {{ $res = $page.Resources.Get $url -}}
+    {{ if not $res }}
+        {{ if and (eq .url $url) (hasPrefix $url "/assets/") }}
+            {{ $url = strings.TrimPrefix "/assets/" $url -}}
+        {{ end }}
+        {{ $res = resources.GetMatch $url }}
     {{ end }}
-{{ end }}
-
-{{ if and (not $res) (not $scheme) }}
-    {{ if and (eq .url $url) (hasPrefix $url "/assets/") }}
-        {{ $url = strings.TrimPrefix "/assets/" $url -}}
-    {{ end }}
-    {{ $res = resources.GetMatch $url }}
 {{ end }}
 
 {{ return $res -}}

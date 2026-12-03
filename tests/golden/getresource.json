@@ -1,7 +1,4 @@
 {
-  "invalid-pattern-one-slash": {
-    "getresource": "error"
-  },
   "local-asset": {
     "getresource": "/img/orientation/orientation-1.jpg"
   },
@@ -29,6 +26,15 @@
   "page-resource": {
     "getresource": "page-resource.txt"
   },
+  "page-resource-colon-alias": {
+    "getresource": "report:notes.txt"
+  },
+  "page-resource-http-prefix": {
+    "getresource": "http-page.txt"
+  },
+  "page-resource-http-prefix-uppercase": {
+    "getresource": "http-page.txt"
+  },
   "remote-unreachable": {
     "getresource": ""
   },
@@ -36,6 +42,36 @@
     "getresource": ""
   },
   "remote-unreachable-uppercase": {
+    "getresource": ""
+  },
+  "unsupported-colon-alias": {
+    "getresource": ""
+  },
+  "unsupported-data": {
+    "getresource": ""
+  },
+  "unsupported-drive-path": {
+    "getresource": ""
+  },
+  "unsupported-empty-http-host": {
+    "getresource": ""
+  },
+  "unsupported-file": {
+    "getresource": ""
+  },
+  "unsupported-ftp": {
+    "getresource": ""
+  },
+  "unsupported-http-backslash": {
+    "getresource": ""
+  },
+  "unsupported-http-one-slash": {
+    "getresource": ""
+  },
+  "unsupported-unc": {
+    "getresource": ""
+  },
+  "unsupported-windows-root": {
     "getresource": ""
   }
 }

@@ -1,8 +1,7 @@
 <!-- 
-    Retrieve a local or remote resource compatible with Hugo's image processing. If the url starts with 'http', the
-    image is retrieved from an external location. Else, the url is matched with a page resource and site asset (in that
-    order). The path of a remote image is rewritten to ensure processed files are stored in the final '/img' folder. The
-    partial returns nil if the resource cannot be found or is incompatibile. The partial supports the following
+    Retrieve a local or remote resource compatible with Hugo's image processing. Absolute HTTP(S) URLs with a host
+    are fetched and their image paths are rewritten under '/img'. Local images use the existing page and global
+    resource paths. The partial returns no image if the resource cannot be found or processed. The following
     arguments:
     "url"           Required path or url of the image, e.g. "img/example.jpg" or "https://example.com/img.jpg"
     "page"          Optional page context, used to retrieve an image from page resources.
@@ -13,7 +12,7 @@
 {{ $mirror := false }}
 
 {{ $supportedMediaTypes := slice "image/png" "image/jpeg" "image/gif" "image/tiff" "image/bmp" "image/webp" -}}
-{{ $remote := hasPrefix (lower $url) "http" }}
+{{ $remote := partial "utilities/ParseRemoteResourceURL.html" $url }}
 {{- $img := partial "utilities/GetResource.html" (dict "url" $url "page" $page) -}}
 
 {{ with $img -}}
@@ -21,7 +20,7 @@
         <!-- Rewrite the path of remote images to avoid storing processed files in the site's root -->
         <!-- Add a file extension based on the media type if needed to avoid Hugo processing errors -->
         {{ if $remote -}}
-            {{ $path := (urls.Parse $url).Path }}
+            {{ $path := $remote.Path }}
             {{ $filename := index (last 1 (split (delimit (split $path "/") "," "") ",")) 0 -}}
             {{ if not (path.Ext $filename) -}}
                 {{ $extension := string $img.MediaType.SubType -}}
