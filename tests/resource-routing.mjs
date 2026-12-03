@@ -74,7 +74,9 @@ urls = ['(?i)^http://127[.]0[.]0[.]1:${server.address().port}/']
 {{- with $remote.resource }}{{ $remoteName = .Name }}{{ end -}}
 {{- jsonify (merge $values (dict "localImage" $localName "remoteImage" $remoteName)) -}}
 `);
-	const child = spawn('hugo', ['--source', scratch, '--cacheDir', path.join(scratch, 'cache')], {
+	const child = spawn('hugo', [], {
+		cwd: scratch,
+		env: {...process.env, HUGO_CACHEDIR: path.join(scratch, 'cache')},
 		shell: process.platform === 'win32',
 	});
 	let output = '';
