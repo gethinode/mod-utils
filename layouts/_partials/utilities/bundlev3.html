@@ -115,8 +115,14 @@
         {{- with $args.params }}{{ $opts = merge $opts (dict "params" .) }}{{ end -}}
         {{- if $args.sourcemap }}{{ $opts = merge $opts (dict "sourceMap" "linked") }}{{ end -}}
 
-        {{- $entryName := path.Join $entryDir (printf "__entry-%s-%s" $args.page.Language.Lang (path.Base $filename)) -}}
-        {{- $bundle = resources.FromString $entryName (delimit $lines "\n") | js.Build $opts -}}
+        {{- $entrySource := delimit $lines "\n" -}}
+        {{- $entryKey := $args.page.Language.Lang -}}
+        {{/* Equal production inputs on a shared host publish to the same fingerprinted path. */}}
+        {{- if and hugo.IsProduction hugo.IsMultilingual (not hugo.IsMultihost) -}}
+            {{- $entryKey = sha256 (printf "%s\n%s" $entrySource ($opts | jsonify)) -}}
+        {{- end -}}
+        {{- $entryName := path.Join $entryDir (printf "__entry-%s-%s" $entryKey (path.Base $filename)) -}}
+        {{- $bundle = resources.FromString $entryName $entrySource | js.Build $opts -}}
     {{- else -}}
         {{- $bundle = resources.FromString $filename "" -}}
     {{- end -}}
