@@ -5,7 +5,7 @@ import {mkdirSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-assert.equal(readFileSync('exampleSite/public/probe.txt', 'utf8'), 'shared publication probe\n');
+assert.deepEqual(readFileSync('exampleSite/public/probe.txt'), readFileSync('exampleSite/assets/probe.txt'));
 
 const errorDestination = mkdtempSync(path.join(os.tmpdir(), 'mod-utils-publication-error-'));
 const errorConfig = path.join(errorDestination, 'config');
