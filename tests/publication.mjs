@@ -14,7 +14,7 @@ try {
 	const failure = spawnSync('hugo', [
 		'-s', 'exampleSite', '--config', 'hugo.toml,publication-error.toml',
 		'--destination', errorDestination, '--configDir', errorConfig, '--noBuildLock'
-	], {encoding: 'utf8'});
+	], {encoding: 'utf8', shell: process.platform === 'win32'});
 	if (failure.error) throw failure.error;
 	assert.notEqual(failure.status, 0);
 	assert.match(failure.stdout + failure.stderr, /publication-test/);
