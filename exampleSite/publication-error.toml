@@ -1,0 +1,2 @@
+[params.test]
+  assetPattern = 'missing.txt'

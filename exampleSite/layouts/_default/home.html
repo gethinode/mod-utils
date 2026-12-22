@@ -1,4 +1,11 @@
 {{ define "main" }}
+  {{- if site.Params.test.assetPattern -}}
+    {{- partial "utilities/PublishAssets.html" (dict
+        "module" "publication-test"
+        "patterns" (slice site.Params.test.assetPattern)
+        "page" .
+    ) -}}
+  {{- end -}}
   <h1>{{ .Title }}</h1>
   {{ with .Params.details }}
     <p>Details: <a href="{{ . }}">{{ . }}</a></p>
