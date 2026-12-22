@@ -8,5 +8,5 @@ permissions:
 
 jobs:
   auto-merge:
-    uses: gethinode/.github/.github/workflows/auto-merge.yml@v1
+    uses: gethinode/.github/.github/workflows/auto-merge.yml@57da1ac3570b2da534946a232c80fc967f433d36 # Dependabot App pilot
     secrets: inherit
