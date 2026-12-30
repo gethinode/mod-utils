@@ -20,14 +20,18 @@ minimumReleaseAgeExclude:
 # liquidjs: @bookshop/hugo-engine pins vulnerable 10.17.0; keep the override on
 #   major 10 and require the patched >=10.27.2 release. The renderer test never
 #   loads liquidjs.
+# minimatch: rimraf > glob resolves vulnerable 11.0.10; keep the override on
+#   major 11 and require the patched >=11.0.25 release (GHSA-p9q2-3w37-w9wr).
+# tar: hugo-extended uses the v8 extractor; require >=8.1.9 for
+#   CVE-2026-162092, CVE-2026-162048 and CVE-2026-162009.
 # Drop each override once the upstream dependency ranges resolve patched
 # versions without assistance.
 overrides:
   "@bookshop/hugo-engine>esbuild": "^0.28.2"
   cross-spawn@7: "^7.1.1"
   glob@14: "^14.0.6"
-  hugo-extended>tar: "^8.0.2"
-  minimatch@11: "^11.0.10"
+  hugo-extended>tar: "^8.1.9"
+  minimatch@11: "^11.0.25"
   adm-zip: ">=0.6.1"
   brace-expansion@5: "^5.0.9"
   fast-uri@3: "^3.1.6"
